@@ -392,7 +392,7 @@ document.addEventListener('click', (ev) => {
     case 'shopUnset': delete db.shop.map[el.dataset.i]; shopPick = null; save(); render(); break;
     // --- Entreno ---
     case 'woDay': { const dd = Number(el.dataset.d); woOff = dd ? Math.min(0, woOff + dd) : 0; woEdit = false; woOpen = null; woRows = {}; render(); window.scrollTo(0, 0); break; }
-    case 'woEdit': woEdit = !woEdit; render(); break;
+    case 'woEdit': woEdit = !woEdit; render(); window.scrollTo(0, 0); break;
     case 'woHist': woOpen = woOpen === el.dataset.id ? null : el.dataset.id; render(); break;
     case 'woGrp': woGrp[L.parse(woKey()).getDay()] = el.dataset.g; render(); break;
     case 'woRowAdd': case 'woRowDel': { // añadir una serie (copia la última) o quitar una
@@ -934,7 +934,8 @@ function viewEntreno() {
   const done = list.filter((x) => dayLog[x.id]).length;
   return `${head}<div class="row between" style="margin:16px 0 0"><h2>${done} de ${list.length} hechos</h2><button class="btn ghost" data-act="woEdit">Editar ejercicios</button></div>
     <p class="mut" style="margin:4px 0 0">Cada fila es una serie, con sus repeticiones y su peso. Si repites lo de la última vez, pulsa «Hecho».</p>
-    ${cards}`;
+    ${cards}
+    <button class="btn ghost" data-act="woEdit" style="width:100%;margin-top:12px">Editar ejercicios</button>`;
 }
 // Lo que hay escrito en las filas de series de un ejercicio, [{r, kg}] como texto.
 function woRaw(x) {
