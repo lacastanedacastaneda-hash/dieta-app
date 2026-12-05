@@ -124,7 +124,7 @@ video{width:100%;border-radius:12px;margin-top:8px;background:#000}
 .exphoto img{width:100%;height:100%;object-fit:contain;display:block}
 .srow{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:6px}
 .srow.nokg{grid-template-columns:32px minmax(0,1fr) 44px}
-.srow.cardio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.srow.cardio{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
 .srow.shead{margin-top:10px;font-size:12px;font-weight:600;color:var(--mut)}
 .srow input{height:44px}
 .del[disabled]{opacity:.3;cursor:default}

@@ -405,7 +405,7 @@ document.addEventListener('click', (ev) => {
     case 'woDone': {
       const x = woFind(el.dataset.id); if (!x) break;
       const cardio = isCardio(x), e = cardio ? L.cleanCardio(x.name, woRaw(x)) : L.cleanRows(x.name, woRaw(x));
-      if (!e) { alert(cardio ? 'Escribe al menos el tiempo en minutos, por ejemplo 20. Velocidad e inclinación, solo números.' : 'Escribe las repeticiones de cada serie con un número entero, por ejemplo 12.'); break; }
+      if (!e) { alert(cardio ? 'Escribe al menos el tiempo en minutos, por ejemplo 20. En el resto de campos, solo números.' : 'Escribe las repeticiones de cada serie con un número entero, por ejemplo 12.'); break; }
       const wk = woKey(), w = wo(); (w.log[wk] = w.log[wk] || {})[x.id] = e; delete woRows[x.id];
       // Al apuntar el entreno, la tarjeta del gimnasio (o la de la sesión ligera) se marca sola.
       const d = dayRW(wk), rt = L.routineOf(db.settings)[L.parse(wk).getDay()];
@@ -508,7 +508,7 @@ document.addEventListener('change', async (ev) => {
     for (const list of Object.values(wo().ex)) for (const x of list) if (x.id === id) { if (ej) { x.ej = ej.id; x.name = ej.n.slice(0, 60); } else x.ej = ''; }
     save(); render();
     if (!ej) { const inp = $('#wo_n_' + id); if (inp) { inp.select(); inp.focus(); } }
-  } else if (/^wo_[rktvi]_/.test(ev.target.id)) { // una serie: se recuerda lo escrito y, si ya estaba hecho, se corrige
+  } else if (/^wo_[rktvil]_/.test(ev.target.id)) { // una serie: se recuerda lo escrito y, si ya estaba hecho, se corrige
     const x = woFind(ev.target.id.slice(5).split('_')[0]);
     if (x) { woRows[x.id] = woRaw(x); woSaveDone(x); }
   } else if (ev.target.id.startsWith('swPor_')) { // «Lo cambié por» (se guarda al salir del campo, sin repintar)
@@ -832,9 +832,14 @@ function ejSelect(x) {
   return `<select id="wo_e_${x.id}" aria-label="Ejercicio en ${esc(m.nombre)}"><option value="" ${x.ej ? '' : 'selected'}>${x.ej === undefined && x.name === m.nombre.slice(0, 60) ? '¿Qué ejercicio haces?' : 'Otro (escribe el nombre arriba)'}</option>
     ${m.ejercicios.map((y) => `<option value="${esc(y.id)}" ${y.id === x.ej ? 'selected' : ''}>${esc(y.n)}</option>`).join('')}</select>`;
 }
-// Máquinas con `registro: "cardio"` (la cinta): tiempo, velocidad e inclinación en vez de series.
-const isCardio = (x) => { const m = mqOf(x); return !!m && m.registro === 'cardio'; };
-const cardioRaw = (e) => { const c = (e && e.c) || {}, t = (n) => (n === undefined ? '' : String(n).replace('.', ',')); return { t: t(c.t), v: t(c.v), i: t(c.i) }; };
+// Máquinas de cardio, sin series: `registro` = «cardio» (cinta) o «cardio-nivel» (bicis y escaladora).
+const CARDIO = {
+  cardio: [['t', 'Tiempo (min)'], ['v', 'Velocidad (km/h)'], ['i', 'Inclinación (%)']],
+  'cardio-nivel': [['t', 'Tiempo (min)'], ['l', 'Nivel']],
+};
+const cardioFields = (x) => { const m = mqOf(x); return (m && CARDIO[m.registro]) || null; };
+const isCardio = (x) => !!cardioFields(x);
+const cardioRaw = (x, e) => { const c = (e && e.c) || {}; return Object.fromEntries(cardioFields(x).map(([f]) => [f, c[f] === undefined ? '' : String(c[f]).replace('.', ',')])); };
 const MQLOAD = { discos: 'Kg: solo los discos que pones, sin contar la máquina.', selectorizada: 'Kg: el número de la pila de placas.' };
 // «¿Qué vas a trabajar?»: grupos para elegir máquina, según la categoría de cada máquina (datos/maquinas.json).
 const MQGROUPS = ['Pecho', 'Espalda', 'Hombro', 'Brazos', 'Pierna', 'Glúteos', 'Cardio', 'Otros'];
@@ -903,11 +908,11 @@ function viewEntreno() {
     })() : '';
     // Filas de series: lo escrito sin guardar; si no, lo de hoy o lo de la última vez; si no, 3 series de 12.
     const noKg = m && m.carga === 'sin carga', cardio = isCardio(x);
-    const cv = cardio ? woRows[x.id] || cardioRaw(base) : null;
+    const cv = cardio ? woRows[x.id] || cardioRaw(x, base) : null;
     const rows = cardio ? [] : woRows[x.id] || (base ? L.setRows(base).map((y) => ({ r: String(y.r), kg: kgTxt(y.kg) })) : [1, 2, 3].map(() => ({ r: '12', kg: '' })));
     woShown[x.id] = rows.length;
-    const cfields = cardio ? `<div class="srow cardio shead"><span>Tiempo (min)</span><span>Velocidad (km/h)</span><span>Inclinación (%)</span></div>
-      <div class="srow cardio">${[['t', 'Tiempo en minutos'], ['v', 'Velocidad en km/h'], ['i', 'Inclinación en %']].map(([f, lbl]) => `<input id="wo_${f}_${x.id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(cv[f])}" aria-label="${lbl}">`).join('')}</div>` : '';
+    const cfields = cardio ? `<div class="srow cardio shead" style="--n:${cardioFields(x).length}">${cardioFields(x).map(([, lbl]) => `<span>${lbl}</span>`).join('')}</div>
+      <div class="srow cardio" style="--n:${cardioFields(x).length}">${cardioFields(x).map(([f, lbl]) => `<input id="wo_${f}_${x.id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(cv[f] || '')}" aria-label="${lbl}">`).join('')}</div>` : '';
     const srows = rows.map((y, i) => `<div class="srow${noKg ? ' nokg' : ''}"><span class="mut">${i + 1}.ª</span>
         <input id="wo_r_${x.id}_${i}" type="text" inputmode="numeric" autocomplete="off" value="${esc(y.r)}" aria-label="Repeticiones de la serie ${i + 1}">
         ${noKg ? '' : `<input id="wo_k_${x.id}_${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="sin peso" value="${esc(y.kg)}" aria-label="Kg de la serie ${i + 1}">`}
@@ -933,7 +938,7 @@ function viewEntreno() {
 }
 // Lo que hay escrito en las filas de series de un ejercicio, [{r, kg}] como texto.
 function woRaw(x) {
-  if (isCardio(x)) { const val = (f) => { const el = $(`#wo_${f}_${x.id}`); return el ? el.value : ''; }; return { t: val('t'), v: val('v'), i: val('i') }; }
+  if (isCardio(x)) return Object.fromEntries(cardioFields(x).map(([f]) => { const el = $(`#wo_${f}_${x.id}`); return [f, el ? el.value : '']; }));
   return Array.from({ length: woShown[x.id] || 0 }, (_, i) => {
     const k = $(`#wo_k_${x.id}_${i}`);
     return { r: $(`#wo_r_${x.id}_${i}`).value, kg: k ? k.value : '' };
