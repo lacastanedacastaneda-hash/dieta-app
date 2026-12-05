@@ -88,9 +88,21 @@
     return e;
   }
   const kgS = (kg) => String(kg).replace('.', ',');
+  // Cardio en cinta, sin series: {t: minutos, v: km/h, i: inclinación %}. El tiempo es obligatorio; null si algo no se entiende.
+  function cleanCardio(n, c) {
+    const num = (t, max) => {
+      const s = String(t ?? '').trim(); if (!s) return 0;
+      const x = Number(s.replace(',', '.'));
+      return x >= 0 && x <= max ? Math.round(x * 10) / 10 : NaN;
+    };
+    const t = num(c && c.t, 600), v = num(c && c.v, 30), i = num(c && c.i, 40);
+    if (!(t > 0) || Number.isNaN(v) || Number.isNaN(i)) return null;
+    return { n: String(n || ''), s: 0, r: [], kg: 0, c: { t, v, i } };
+  }
   // «3 × 10 · 40 kg», «10/8/6 · 40 kg», «3 × 15 · sin peso»; con pesos distintos: «12 × 30 · 10 × 35 · 8 × 40 kg».
   function fmtSet(e) {
     if (!e) return '';
+    if (e.c) return `${kgS(e.c.t)} min${e.c.v ? ` · ${kgS(e.c.v)} km/h` : ''} · inclinación ${kgS(e.c.i)} %`;
     if (Array.isArray(e.k)) return setRows(e).map((x) => (x.kg ? `${x.r} × ${kgS(x.kg)}` : `${x.r} sin peso`)).join(' · ') + ' kg';
     const reps = e.r.length > 1 ? e.r.join('/') : `${e.s} × ${e.r[0]}`;
     return `${reps} · ${e.kg ? `${kgS(e.kg)} kg` : 'sin peso'}`;
@@ -339,6 +351,6 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  const L = { iso, parse, addDays, weekStart, dayRO, tot, gymDelta, plan, norm, search, PDAYS, PMEALS, readPlan, planWeek, planDay, planWeekStats, lastWeight, shopFriday, shopDays, splitTag, shopItems, icsReminders, mealIngredients, RTYPES, isStrength, routineOf, gymWeek, parseReps, cleanSet, setRows, cleanRows, fmtSet, exHistory, exBest, MGNAMES, groupsIn, exGroup, muscleWeek };
+  const L = { cleanCardio, iso, parse, addDays, weekStart, dayRO, tot, gymDelta, plan, norm, search, PDAYS, PMEALS, readPlan, planWeek, planDay, planWeekStats, lastWeight, shopFriday, shopDays, splitTag, shopItems, icsReminders, mealIngredients, RTYPES, isStrength, routineOf, gymWeek, parseReps, cleanSet, setRows, cleanRows, fmtSet, exHistory, exBest, MGNAMES, groupsIn, exGroup, muscleWeek };
   if (typeof module !== 'undefined') module.exports = L; else root.L = L;
 })(typeof window !== 'undefined' ? window : globalThis);
