@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "maquinas": [
     {"id":"mcc-25-press-horizontal","nombre":"Press de banca plano en máquina (press horizontal)","marca":"MC Fitmaker","modelo":"MCC-25","cat":"pecho","principal":"pectoral medio","secundarios":["deltoides anterior","tríceps"],"carga":"discos","img":"img/maquinas/mcc-25-press-horizontal.jpg"},
     {"id":"mcc-06-press-inclinado","nombre":"Press inclinado en máquina","marca":"MC Fitmaker","modelo":"MCC-06","cat":"pecho","principal":"pectoral superior","secundarios":["deltoides anterior","tríceps"],"carga":"discos","img":"img/maquinas/mcc-06-press-inclinado.jpg"},
@@ -16,6 +16,7 @@
     {"id":"bh-m420-deltoides-posterior-contractor-pectoral","nombre":"Deltoides posterior / contractor pectoral","marca":"BH Fitness","modelo":"M420","cat":"hombro","principal":"deltoides posterior","secundarios":["pectoral"],"carga":"selectorizada","img":"img/maquinas/bh-m420-deltoides-posterior-contractor-pectoral.png","ejercicios":[{"id":"contractor-pectoral-peck-deck","n":"Contractor pectoral (peck deck)","p":"pectoral","s":[]},{"id":"pajaro-en-maquina-deltoides-posterior","n":"Pájaro en máquina (deltoides posterior)","p":"deltoides posterior","s":["trapecio"]}]},
     {"id":"bh-m450-dominadas-y-fondos-asistidas","nombre":"Dominadas y fondos asistidas","marca":"BH Fitness","modelo":"M450","cat":"espalda","principal":"dorsal","secundarios":["trapecio","tríceps"],"carga":"selectorizada","img":"img/maquinas/bh-m450-dominadas-y-fondos-asistidas.png","ejercicios":[{"id":"dominadas-asistidas","n":"Dominadas asistidas","p":"dorsal","s":["bíceps","trapecio"]},{"id":"fondos-asistidos","n":"Fondos asistidos","p":"tríceps","s":["pectoral","deltoides anterior"]}]},
     {"id":"bh-m160-triceps-sentado","nombre":"Tríceps sentado","marca":"BH Fitness","modelo":"M160","cat":"brazos","principal":"tríceps","secundarios":[],"carga":"selectorizada","img":"img/maquinas/bh-m160-triceps-sentado.png"},
+    {"id":"bh-l160-triceps-horizontal","nombre":"Tríceps horizontal","marca":"BH Fitness","modelo":"L160","cat":"brazos","principal":"tríceps","secundarios":[],"carga":"selectorizada","img":null},
     {"id":"bh-m290-remo-sentado","nombre":"Remo sentado","marca":"BH Fitness","modelo":"M290","cat":"espalda","principal":"dorsal","secundarios":["trapecio"],"carga":"selectorizada","img":"img/maquinas/bh-m290-remo-sentado.png"},
     {"id":"bh-m550-lat-pulldown","nombre":"Lat pulldown (jalón al pecho)","marca":"BH Fitness","modelo":"M550","cat":"espalda","principal":"dorsal","secundarios":["trapecio"],"carga":"selectorizada","img":"img/maquinas/bh-m550-lat-pulldown.png"},
     {"id":"bh-m130-biceps","nombre":"Bíceps","marca":"BH Fitness","modelo":"M130","cat":"brazos","principal":"bíceps","secundarios":[],"carga":"selectorizada","img":"img/maquinas/bh-m130-biceps.png"},
