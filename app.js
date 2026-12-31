@@ -815,10 +815,24 @@ const woId = () => `e${Date.now().toString(36)}${Math.random().toString(36).slic
 const kgTxt = (kg) => (kg ? String(kg).replace('.', ',') : '');
 // Máquinas del gimnasio (datos/maquinas.json). Cada ejercicio puede llevar `mq` = id de la máquina.
 let mqP = null, mqData = null; // promesa; {list, by: {id: máquina}}
+// Descripciones de MoveKit (datos/movekit.json, CC BY 4.0). Opcional: si no carga, la app sigue igual.
+let mkData = null;
+const loadMk = () => fetch('datos/movekit.json').then((r) => (r.ok ? r.json() : null)).then((j) => { mkData = j; }).catch(() => {});
+function howTo(x) {
+  const m = mqOf(x), ej = ejOf(x);
+  const h = mkData && m && (ej ? mkData.ejercicios[ej.id] : !m.ejercicios && mkData.maquinas[m.id]);
+  if (!h) return '';
+  return `<details style="margin-top:6px"><summary>Cómo se hace</summary>
+    ${h.aprox ? `<p class="mut" style="margin:4px 0 0">Ejercicio parecido, no idéntico: ${esc(h.nombre)}.</p>` : ''}
+    <p style="margin:4px 0;font-size:14px">${esc(h.desc || 'Sin descripción en español.')}</p>
+    <a href="${esc(h.url)}" target="_blank" rel="noopener">Ver en MoveKit</a>
+    <p class="mut" style="margin:4px 0 0">Datos de MoveKit, licencia CC BY 4.0</p></details>`;
+}
 function loadMq() {
   if (!mqP) {
+    const mk = loadMk();
     mqP = fetch('datos/maquinas.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-      .then((j) => { mqData = { list: j.maquinas, by: Object.fromEntries(j.maquinas.map((m) => [m.id, m])) }; return mqData; })
+      .then(async (j) => { await mk; mqData = { list: j.maquinas, by: Object.fromEntries(j.maquinas.map((m) => [m.id, m])) }; return mqData; })
       .catch(() => { mqP = null; return null; });
   }
   return mqP;
@@ -922,6 +936,7 @@ function viewEntreno() {
       <div class="row between"><b>${esc(x.name)}</b>${e ? '<span class="ok">✓ Hecho</span>' : ''}</div>
       ${m ? `<p class="mut" style="margin:2px 0 0">${esc(m.marca)} ${esc(m.modelo || '')}${musc ? ` · ${esc(musc)}` : ''}</p>` : ''}
       ${m && m.ejercicios && x.ej === undefined ? `<div style="margin-top:6px">${ejSelect(x)}</div>` : ''}
+      ${howTo(x)}
       <p class="mut" style="margin:2px 0 0">${last ? `Última vez (${fdate(last.key)}): ${L.fmtSet(last.e)}` : 'Primera vez: escribe lo que haces.'}</p>
       ${cardio ? cfields : `<div class="srow${noKg ? ' nokg' : ''} shead"><span></span><span>Repeticiones</span>${noKg ? '' : '<span>Kg</span>'}<span></span></div>
       ${srows}

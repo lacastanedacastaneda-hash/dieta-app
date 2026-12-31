@@ -1,6 +1,6 @@
 // Service worker mínimo: guarda la app para que abra rápido y sin conexión (las estimaciones de IA sí necesitan Internet).
-const CACHE = 'mi-comida-v35';
-const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'datos/maquinas.json'];
+const CACHE = 'mi-comida-v36';
+const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'datos/maquinas.json', 'datos/movekit.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
